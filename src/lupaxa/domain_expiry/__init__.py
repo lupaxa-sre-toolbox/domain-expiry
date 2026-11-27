@@ -2,13 +2,7 @@
 
 from __future__ import annotations
 
-from .lookup import (
-    DEFAULT_TIMEOUT,
-    DEFAULT_WARN_DAYS,
-    ExpiryResult,
-    lookup,
-    query_whois,
-)
+from .lookup import DEFAULT_TIMEOUT, DEFAULT_WARN_DAYS, ExpiryResult, lookup, query_whois
 from .version import __version__, get_version
 
 __all__ = [

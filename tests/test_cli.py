@@ -7,13 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from lupaxa.domain_expiry.cli import (
-    expand_domains,
-    format_expiration,
-    format_table,
-    main,
-    read_domains,
-)
+from lupaxa.domain_expiry.cli import expand_domains, format_expiration, format_table, main, read_domains
 from lupaxa.domain_expiry.lookup import ExpiryResult
 
 
@@ -72,9 +66,7 @@ def test_help_version_and_missing_domain(capsys: pytest.CaptureFixture[str]) -> 
     assert "usage:" in capsys.readouterr().out.lower()
 
 
-def test_multiple_domains(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_multiple_domains(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     seen: list[str] = []
 
     def fake(domain: str, **_kwargs: object) -> ExpiryResult:
@@ -128,24 +120,15 @@ def test_exit_codes(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixtu
     assert main(["soon.example", "slow.example"]) == 1
 
 
-def test_file_domains(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_file_domains(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "domains.txt"
     path.write_text("safe.example\n", encoding="utf-8")
-    monkeypatch.setattr(
-        "lupaxa.domain_expiry.cli.lookup",
-        lambda domain, **_kwargs: _expires(domain, 90),
-    )
+    monkeypatch.setattr("lupaxa.domain_expiry.cli.lookup", lambda domain, **_kwargs: _expires(domain, 90))
     assert main(["--file", str(path)]) == 0
     assert "safe.example" in capsys.readouterr().out
 
 
-def test_invalid_and_timeout_stay_in_the_table(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_invalid_and_timeout_stay_in_the_table(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     def fake(domain: str, **_kwargs: object) -> ExpiryResult:
         if domain == "slow.com":
             return ExpiryResult(domain, "error", error="connect timed out")
@@ -169,46 +152,20 @@ def _row_domains(output: str) -> list[str]:
     return names
 
 
-def test_sort_is_alphabetical(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setattr(
-        "lupaxa.domain_expiry.cli.lookup",
-        lambda domain, **_kwargs: _expires(domain, 90),
-    )
+def test_sort_is_alphabetical(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setattr("lupaxa.domain_expiry.cli.lookup", lambda domain, **_kwargs: _expires(domain, 90))
     assert main(["example.org", "Example.com", "--sort", "domain"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines.index("| Example.com | 22nd September 2026 |   90 |") < lines.index(
-        "| example.org | 22nd September 2026 |   90 |"
-    )
+    assert lines.index("| Example.com | 22nd September 2026 |   90 |") < lines.index("| example.org | 22nd September 2026 |   90 |")
     assert main(["example.org", "Example.com", "--sort", "domain", "--order", "desc"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines.index("| example.org | 22nd September 2026 |   90 |") < lines.index(
-        "| Example.com | 22nd September 2026 |   90 |"
-    )
+    assert lines.index("| example.org | 22nd September 2026 |   90 |") < lines.index("| Example.com | 22nd September 2026 |   90 |")
 
 
-def test_sort_by_date_and_days(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    later = ExpiryResult(
-        "later.com",
-        "expires",
-        expiration=datetime(2027, 3, 1, tzinfo=UTC),
-        days_remaining=100,
-    )
-    sooner = ExpiryResult(
-        "sooner.com",
-        "expires",
-        expiration=datetime(2026, 6, 1, tzinfo=UTC),
-        days_remaining=10,
-    )
-    gone = ExpiryResult(
-        "gone.com",
-        "expires",
-        expiration=datetime(2025, 1, 1, tzinfo=UTC),
-        days_remaining=-20,
-    )
+def test_sort_by_date_and_days(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    later = ExpiryResult("later.com", "expires", expiration=datetime(2027, 3, 1, tzinfo=UTC), days_remaining=100)
+    sooner = ExpiryResult("sooner.com", "expires", expiration=datetime(2026, 6, 1, tzinfo=UTC), days_remaining=10)
+    gone = ExpiryResult("gone.com", "expires", expiration=datetime(2025, 1, 1, tzinfo=UTC), days_remaining=-20)
     free = ExpiryResult("free.com", "available")
     answers = {item.domain: item for item in (later, sooner, gone, free)}
 

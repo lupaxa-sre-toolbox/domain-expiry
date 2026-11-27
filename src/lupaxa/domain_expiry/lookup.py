@@ -18,12 +18,7 @@ DEFAULT_WARN_DAYS = 30
 Status = Literal["expires", "available", "unpublished", "invalid", "error"]
 WhoisQuery = Callable[[str, float], object]
 
-_NOT_REGISTERED = (
-    "no match",
-    "not found",
-    "no entries found",
-    "no data found",
-)
+_NOT_REGISTERED = ("no match", "not found", "no entries found", "no data found")
 
 
 @dataclass(frozen=True)
@@ -48,13 +43,7 @@ def query_whois(domain: str, timeout: float) -> object:
     return record
 
 
-def lookup(
-    domain: str,
-    *,
-    timeout: float = DEFAULT_TIMEOUT,
-    now: datetime | None = None,
-    whois_query: WhoisQuery | None = None,
-) -> ExpiryResult:
+def lookup(domain: str, *, timeout: float = DEFAULT_TIMEOUT, now: datetime | None = None, whois_query: WhoisQuery | None = None) -> ExpiryResult:
     """Return the expiration status of one domain name.
 
     Parameters
@@ -100,12 +89,7 @@ def lookup(
         return ExpiryResult(normalized, "unpublished")
     expiration = _as_utc(expiration)
     remaining = (expiration.date() - moment.date()).days
-    return ExpiryResult(
-        normalized,
-        "expires",
-        expiration=expiration,
-        days_remaining=remaining,
-    )
+    return ExpiryResult(normalized, "expires", expiration=expiration, days_remaining=remaining)
 
 
 def _require_domain(domain: str) -> str:

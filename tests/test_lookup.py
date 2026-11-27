@@ -26,11 +26,7 @@ def _query(record: object) -> WhoisQuery:
 def test_uses_earliest_expiration() -> None:
     later = datetime(2028, 1, 1, tzinfo=UTC)
     earlier = datetime(2027, 3, 15, tzinfo=UTC)
-    result = lookup(
-        "Example.COM.",
-        now=datetime(2026, 9, 22, tzinfo=UTC),
-        whois_query=_query(_Record([later, earlier, "not-a-date"])),
-    )
+    result = lookup("Example.COM.", now=datetime(2026, 9, 22, tzinfo=UTC), whois_query=_query(_Record([later, earlier, "not-a-date"])))
     assert result.domain == "example.com"
     assert result.status == "expires"
     assert result.expiration == earlier
@@ -38,11 +34,7 @@ def test_uses_earliest_expiration() -> None:
 
 
 def test_naive_and_date_values_are_utc() -> None:
-    result = lookup(
-        "example.org",
-        now=datetime(2026, 9, 22, 23, 30, tzinfo=UTC),
-        whois_query=_query(_Record(date(2026, 9, 23))),
-    )
+    result = lookup("example.org", now=datetime(2026, 9, 22, 23, 30, tzinfo=UTC), whois_query=_query(_Record(date(2026, 9, 23))))
     assert result.days_remaining == 1
     assert result.expiration is not None
     assert result.expiration.tzinfo is UTC
